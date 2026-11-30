@@ -9,7 +9,7 @@ A [single page](https://herwighenseler.github.io/AlbumCoverGenerator/acg.html) t
 1. Open [acg.html](https://herwighenseler.github.io/AlbumCoverGenerator/acg.html) in a browser.
 2. Drop a music file onto the **Song** field (or click it and choose a file). Artist and album are read from the tags.
 3. Drop a photo onto the **Photo** field, ideally with an aspect ratio of 3:2.
-4. Adjust artist, album, font, font sizes, output resolution and background color if needed.
+4. Adjust artist, album, font (two fonts are built in: Baloo Bhaijaan and Floydian), font sizes, output resolution and background color if needed.
 5. Save with **Download cover**, or drag the cover straight to the desktop. The file name is `<music file>.jpg`.
 
 ## Embedding the cover into music files
@@ -36,6 +36,7 @@ The album is entered in two fields, one per line on the cover; leave the second 
 
 - **Based on year** (default): a very dark tint computed deterministically from the year (the first four digits at the start of the album title). Same year → same color. If the title doesn't start with a year, the whole title is used.
 - **Average of photo**: the average color of the part of the photo that is visible on the cover (averaged in linear light).
+- **Prominent in photo**: the color that covers most of the visible part of the photo, ignoring dark areas such as a black stage or shadows. So it is one of the lighter colors that actually occur in the photo rather than a blend. If the photo is almost entirely dark, the dark areas count after all.
 - **Black**: pure black.
 - **Custom**: any color from the color picker.
 
