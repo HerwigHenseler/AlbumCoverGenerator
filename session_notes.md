@@ -42,11 +42,11 @@ On phones (width ≤ 600 px) everything stacks in one column.
   - FLAC, OGG Vorbis, Opus: Vorbis comments (packets spanning several Ogg pages are handled)
   - WAV: embedded ID3 chunk or RIFF `LIST/INFO`
   - Missing tags: artist → album artist; album → `Single: <title>`; otherwise "Unknown Artist" / "Unknown Album"
-- **Editable fields** for artist and album, filled from the tags. The cover redraws as you type.
+- **Editable fields** for artist and album, filled from the tags. The cover redraws as you type. The album has two fields (`albumField`, `album2Field`), one per line on the cover: `setAlbumFields` fills them from the tag via `splitAlbum`; `currentMeta` joins a non-empty line 2 with `\n`, which `splitAlbum` treats as an explicit split, so the cover shows exactly what is in the two fields. Line 2 empty → one line.
 - **Font popup:** default is the embedded Baloo Bhaijaan. It also offers common system fonts, listed only if installed (`fillFontSelect()` compares text widths), plus generic sans-serif/serif/monospace.
 - **Font size fields:** *Artist size* (default 80) and *Album size* (default 40), in px on the 800 grid, limited to 10–200; empty or invalid means the default. Text that is too wide is shrunk to fit.
 - **Output resolution:** a number field (`sizeField`), default 800, clamped to 100–4000 by `readResolution()`; the cover is square. It redraws on `change` (Enter, leaving the field, spinner arrows), not on every keystroke, so typing "1500" doesn't render at 1 and 15 px along the way. Everything is drawn on an 800 grid and scaled with a canvas transform.
-- **Layout:** 133 px artist band, 533 px image, 133 px album band, 2 px lines at y = 133–134 and 666–667 (800 grid). The image fills its area without distortion; overflow is cropped evenly. An album of the form `YYYY - Venue` / `YYYY-MM-DD - Venue` is shown on two lines, with ISO hyphens turned into en dashes.
+- **Layout:** 133 px artist band, 533 px image, 133 px album band, 2 px lines at y = 133–134 and 666–667 (800 grid). The image fills its area without distortion; overflow is cropped evenly. An album of the form `YYYY - Venue` / `YYYY-MM-DD - Venue` is shown on two lines, with ISO hyphens turned into en dashes; an album containing `\n` is split there instead.
 - **Background:**
   - *Based on year* (default): SHA1-based dark tint of the year (see below)
   - *Average of photo*: the average colour of the visible (cropped) part of the photo (`averageColor`, see below)

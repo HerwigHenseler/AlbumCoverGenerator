@@ -30,7 +30,7 @@ Drawn on an 800 grid and scaled to the chosen resolution (default 800 × 800 px)
 - 133 px album band at the bottom
 - a light 2 px line between the bands
 
-If the album has the form `YYYY - Venue` or `YYYY-MM-DD - Venue`, date and venue are set on two lines.
+The album is entered in two fields, one per line on the cover; leave the second empty for a single line. When a music file is read, an album of the form `YYYY - Venue` or `YYYY-MM-DD - Venue` is split into date and venue automatically.
 
 ## Background color
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Album Cover Generator 1.0</title>
+<title>Album Cover Generator 1.1</title>
 <style>
   /* Font fonts/BalooBhaijaan-Regular.ttf, embedded
      so the page works without any other files 
@@ -67,6 +67,7 @@
   .field-row .field-size { float: right; width: 78px; margin-right: 24px; }
   .field-main { overflow: hidden; padding-right: 24px; } /* gap to the size field */
   .field input.size-input { text-align: right; }
+  .field input.second-line { margin-top: 6px; }
   .field select {
     width: 100%;
     box-sizing: border-box;
@@ -128,7 +129,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Album Cover Generator 1.0</h1>
+  <h1>Album Cover Generator 1.1</h1>
   <p class="sub">Turn a song and a photo into album cover art. One HTML file, runs locally in your browser, nothing ever leaves your device.</p>
 
   <div class="zones">
@@ -177,8 +178,9 @@
         <input type="number" class="size-input" id="albumSizeField" value="40" min="10" max="200" step="1">
       </div>
       <div class="field field-main">
-        <label for="albumField">Album (YYYY-MM-DD - Location etc.  e.g. &ldquo;1977-01-27 - Festhalle Frankfurt, matrix [rdg]&rdquo;)</label>
-        <input type="text" id="albumField" placeholder="Unknown Album">
+        <label for="albumField">Album, e.g. &ldquo;1977&dash;01&dash;27 &dash; Festhalle Frankfurt, matrix [rdg]&rdquo;</label>
+        <input type="text" id="albumField" placeholder="Unknown Album" title="Album, line 1">
+        <input type="text" id="album2Field" class="second-line" placeholder="Line 2 (optional)" title="Album, line 2">
       </div>
     </div>
     <div class="bg-choice">
@@ -765,8 +767,14 @@
     return { artist: artist, album: album };
   }
 
-  // "1994 - Salford" or "2013-05-17 - Neu Isenburg" -> date and venue
+  // "1994 - Salford" or "2013-05-17 - Neu Isenburg" -> date and venue.
+  // An album containing a line break ("line 1\nline 2", as entered in the two
+  // album fields) is split there and both lines are kept as they are.
   function splitAlbum(album) {
+    var nl = album.indexOf('\n');
+    if (nl >= 0) {
+      return { date: clean(album.substring(0, nl)), venue: clean(album.substring(nl + 1)) };
+    }
     var i = album.indexOf(' - ');
     if (i < 0) { return null; }
     var first = album.substring(0, i).replace(/^\s+|\s+$/g, '');
@@ -1323,11 +1331,23 @@
     return /^image\//.test(file.type || '') || IMAGE_EXT.test(file.name || '');
   }
 
+  // The two album fields; a non-empty second line is joined with "\n",
+  // which makes splitAlbum/renderCover draw exactly these two lines
   function currentMeta() {
+    var line1 = clean($('albumField').value), line2 = clean($('album2Field').value);
+    var album = line1 || DEFAULT_ALBUM;
+    if (line2) { album = line1 + '\n' + line2; }
     return {
       artist: clean($('artistField').value) || DEFAULT_ARTIST,
-      album: clean($('albumField').value) || DEFAULT_ALBUM
+      album: album
     };
+  }
+
+  // Fill the two album fields from a tag value ("2013-05-17 - Venue" -> two lines)
+  function setAlbumFields(album) {
+    var parts = splitAlbum(album);
+    $('albumField').value = parts ? parts.date : album;
+    $('album2Field').value = parts ? parts.venue : '';
   }
 
   function coverFileName() {
@@ -1528,7 +1548,7 @@
       addClass($('audioZone'), 'done');
       equalizeZones();
       $('artistField').value = meta.artist;
-      $('albumField').value = meta.album;
+      setAlbumFields(meta.album);
       if (state.image) { update(); } else { setStatus('Music file read. Now drop an image.'); }
     });
   }
@@ -1615,6 +1635,7 @@
   var inputEvent = 'oninput' in document.createElement('input') ? 'input' : 'keyup';
   $('artistField').addEventListener(inputEvent, update, false);
   $('albumField').addEventListener(inputEvent, update, false);
+  $('album2Field').addEventListener(inputEvent, update, false);
   $('bgAuto').addEventListener('click', update, false);
   $('bgPhoto').addEventListener('click', update, false);
   $('bgBlack').addEventListener('click', update, false);
@@ -1707,7 +1728,9 @@
 
   // ZIP file name from the album title, without characters not allowed in file names
   function zipFileName() {
-    var album = clean($('albumField').value).replace(/[\\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ');
+    var line1 = clean($('albumField').value), line2 = clean($('album2Field').value);
+    var album = line1 && line2 ? line1 + ' - ' + line2 : line1 || line2;
+    album = album.replace(/[\\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ');
     album = album.replace(/^[\s.]+|[\s.]+$/g, '');
     return (album || 'music with cover') + '.zip';
   }
