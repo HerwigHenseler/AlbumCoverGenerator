@@ -1,12 +1,12 @@
 # Album Cover Generator (ACG)
 
-A single HTML page (`acg.html`) that creates a square album cover (JPEG) from a music file and a photo. Everything runs locally in the browser: no server, no installation, no other files.
+A [single page](https://herwighenseler.github.io/AlbumCoverGenerator/acg.html) that creates a square album cover (JPEG) from a music file and a photo. Everything runs locally in the browser: no server, no installation, no other files. Nothing ever leaves your device.
 
 ![The ACG page with a song and a photo dropped in and the generated cover below](screenshot.png)
 
 ## Usage
 
-1. Open `acg.html` in a browser.
+1. Open [acg.html](https://herwighenseler.github.io/AlbumCoverGenerator/acg.html) in a browser.
 2. Drop a music file onto the **Song** field (or click it and choose a file). Artist and album are read from the tags.
 3. Drop a photo onto the **Photo** field, ideally with an aspect ratio of 3:2.
 4. Adjust artist, album, font, font sizes, output resolution and background color if needed.
